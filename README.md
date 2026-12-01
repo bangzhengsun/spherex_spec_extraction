@@ -108,25 +108,16 @@ galaxies agree with JWST F356W photometry to within 13%.
 
 Please read these before using a spectrum.
 
-- **Tested at few positions.** One deep-field region near the north ecliptic pole and one star
+- **Tested only at few positions.** One deep-field region near the north ecliptic pole and one star
   at all-sky depth. Behaviour elsewhere is not verified.
-- **Errors are statistical.** Blank-sky tests in the deep field show a systematic floor of
-  2-4 µJy. Below 1.5 µm the faint-galaxy spectra are systematically higher than NIRSpec by a
-  few µJy.
 - **Blends.** Two sources closer than about one pixel can be given separate fluxes if their
   positions are supplied, and the spectral shapes come out right, but the split of the total flux
   between them can be wrong by tens of percent. Their sum is robust.
 - **Point sources only.** Every source is modelled as a point. Extended sources lose flux and
-  leave ring-shaped residuals; check `fit_check.png`.
+  leave ring-shaped residuals; check `fit_check.png`. Future development will support
+  the use of segmentation map photometry for bright, extended sources. 
 - **Bright neighbours.** The PSF model extends to 3.3 pixels (20 arcsec). Wings of bright stars
   beyond that are only absorbed by the tilted background.
-- **Positions are fixed.** A wrong position gives a wrong flux. Gaia positions are propagated to
-  2025.9 by default (`--epoch`).
-- **Wavelengths** come from the approximate per-pixel table shipped with each image.
-- **Few exposures.** At all-sky depth a channel holds one to three exposures, so outliers
-  cannot be clipped and single-channel features should not be trusted.
-- The quoted reduced chi-square is above 1 for bright sources because the PSF model is not
-  perfect at high signal-to-noise.
 
 ## Data
 
