@@ -99,6 +99,13 @@ relative to the catalogue photometry: J 1.00, H 1.02, Ks 1.10, W1 0.98, W2 1.02.
 
 ![fit check](docs/example_fit_check.png)
 
+**A bright extended galaxy with `--method seg`.** 250 exposures at all-sky depth, 65x65 pixel
+stamps (`--half 32`). The region (red) is the part of the galaxy's segment brighter than 1% of
+its peak in the stacked SPHEREx image; it is about the size of the 2MASS K20 ellipse. The
+fluxes are 3-6% below the 2MASS total J, H, Ks fluxes, where the joint PSF fit recovers half.
+
+![extended source example](docs/example_extended.png)
+
 **Faint galaxies in a deep field against JWST/NIRSpec.** Six galaxies of 25-60 µJy at 3.5 µm,
 each with more than 20,000 exposures, extracted with source positions from a JWST catalogue
 (`--catalog`). Both spectra are divided by their own mean over 1.6-4.4 µm; no fitting is
@@ -116,12 +123,11 @@ Please read these before using a spectrum.
 - **Blends.** Two sources closer than about one pixel can be given separate fluxes if their
   positions are supplied, and the spectral shapes come out right, but the split of the total flux
   between them can be wrong by tens of percent. Their sum is robust.
-- **Point sources only.** Every source is modelled as a point. Extended sources lose flux and
-  leave ring-shaped residuals; check `fit_check.png`. For bright, extended sources use
-  `--method seg` (segmentation map photometry) and check `seg_check.png`; it returns all the
-  light inside the region, is not aperture-corrected, and has been tested on one galaxy only
-  (2MASX J09532024+0041515: with the default region, about the size of the 2MASS K20 ellipse,
-  the J, H, Ks fluxes are 3-6% below the 2MASS totals, where the PSF fit recovers half).
+- **Extended sources.** The default joint PSF fit models every source as a point, so extended
+  sources lose flux and leave ring-shaped residuals (check `fit_check.png`). For bright,
+  extended sources use `--method seg` (segmentation map photometry) and check `seg_check.png`.
+  It returns all the light inside the region, is not aperture-corrected, and has been tested
+  on one galaxy only (see Checks).
 - **Bright neighbours.** The PSF model extends to 3.3 pixels (20 arcsec). Wings of bright stars
   beyond that are only absorbed by the tilted background.
 
