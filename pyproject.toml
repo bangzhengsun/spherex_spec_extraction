@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spherex_spec_extraction"
+version = "0.1.0"
+description = "Extract SPHEREx spectra at a sky position by joint PSF fitting of Level 2 image stamps read from the public AWS bucket"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "BSD-3-Clause" }
+dependencies = ["numpy", "scipy", "astropy>=5.3", "requests", "matplotlib"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+spherex-spec = "spherex_spec_extraction.cli:main"
+
+[tool.setuptools]
+packages = ["spherex_spec_extraction"]
+
+[tool.setuptools.package-data]
+spherex_spec_extraction = ["data/*.csv"]

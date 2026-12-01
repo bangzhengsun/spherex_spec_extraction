@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.DS_Store
+# pipeline outputs are data, not code
+/spherex_[0-9]*/
+*.npz
+*.fits
