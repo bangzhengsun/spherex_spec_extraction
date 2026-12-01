@@ -64,3 +64,44 @@ def test_wavelength_interpolation_and_grid():
     edges = np.arange(-3, 4, 2.0)
     g = median_grid(np.array([-2.0, -2.0, 2.0]), np.array([0.0, 0.0, 0.0]), np.array([1.0, 3.0, 7.0]), edges)
     assert g[1, 2] == 2.0 and g[1, 0] == 7.0                # east is to the left
+
+
+def test_ellipse_mask_orientation_and_area():
+    from spherex_spec_extraction.segphot import ellipse_mask
+    edges = (np.arange(202) - 100.5) * 1.0                  # 201 cells of 1 arcsec, centred on 0
+    c = (edges[:-1] + edges[1:]) / 2
+    m = ellipse_mask(edges, 30.0, 10.0, 0.0)                # major axis north-south
+    assert abs(m.sum() - np.pi * 30 * 10) / (np.pi * 300) < 0.02
+    assert m[np.argmin(abs(c - 25)), 100] and not m[100, np.argmin(abs(c - 25))]
+    m = ellipse_mask(edges, 30.0, 10.0, 45.0)               # towards north-east: north up, east is negative column offset
+    assert m[np.argmin(abs(c - 18)), np.argmin(abs(c + 18))] and not m[np.argmin(abs(c - 18)), np.argmin(abs(c - 18))]
+
+
+def test_segmentation_with_aperture():
+    from spherex_spec_extraction.segphot import make_segmentation
+    edges = (np.arange(62) - 30.5) * 4.0
+    rng = np.random.default_rng(0)
+    stack = dict(detection=rng.normal(0, 1e-3, (61, 61)).astype("f4"), edges=edges, cell=4.0, sigma=1e-3)
+    seg, label, info = make_segmentation(stack, aperture=(20.0, 12.0, 30.0))
+    assert label > 0 and seg[30, 30] == label and info["mode"] == "aperture"
+    assert abs((seg == label).sum() * 16 - np.pi * 20 * 12) / (np.pi * 240) < 0.15
+
+
+def test_segmentation_level_shrinks_target_region():
+    import pytest
+    pytest.importorskip("photutils")
+    from spherex_spec_extraction.segphot import make_segmentation
+    edges = (np.arange(82) - 40.5) * 4.0
+    c = (edges[:-1] + edges[1:]) / 2
+    x, y = np.meshgrid(c, c)
+    rng = np.random.default_rng(2)
+    det = (10.0 * np.exp(-0.5 * (x ** 2 + y ** 2) / 20.0 ** 2) + rng.normal(0, 1e-3, x.shape)).astype("f4")
+    stack = dict(detection=det, edges=edges, cell=4.0, sigma=1e-3)
+    seg0, lab0, _ = make_segmentation(stack, level=0.0)
+    seg1, lab1, info = make_segmentation(stack, level=0.1)
+    a0, a1 = (seg0 == lab0).sum(), (seg1 == lab1).sum()
+    assert a1 < 0.6 * a0 and seg1[40, 40] == lab1
+    r = np.sqrt(a1 * 16 / np.pi)                             # 10% of the peak of a sigma=20" Gaussian: r = 42.9"
+    assert abs(r - 42.9) < 4 and abs(info["level_mjysr"] - 1.0) < 0.05
+    outskirts = (seg0 == lab0) & (seg1 != lab1)
+    assert (seg1[outskirts] > 0).all()                       # not counted, but not sky either

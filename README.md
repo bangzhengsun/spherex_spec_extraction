@@ -38,6 +38,9 @@ Useful options:
 | option | meaning |
 |---|---|
 | `--catalog FILE.csv` | positions of sources near the target from your own catalogue (columns `ra`, `dec` in degrees, optional `name`). They replace the Gaia/CatWISE positions of the same objects. Use this when you have higher-resolution imaging. |
+| `--method seg` | for bright, extended sources: also sum the light inside the segment of the target in a deblended segmentation map of the stacked image (needs `photutils`); written to `spectrum_seg.csv`. The default, `--method psf`, is the joint PSF fit. |
+| `--seg-level 0.01` | with `--method seg`: the target region is the part of its segment brighter than this fraction of its peak surface brightness (never fainter than the 3-sigma detection threshold) |
+| `--aperture A,B,PA` | with `--method seg`: use an ellipse (semi-axes in arcsec, position angle in degrees east of north) instead of the detected segment |
 | `--limit N` | use only about N exposures, for a quick test |
 | `--half 20` | stamp half-size in pixels (41x41 pixels = 4.2 arcmin by default) |
 | `--rfit 9` | radius of the fit region in pixels |
@@ -114,8 +117,11 @@ Please read these before using a spectrum.
   positions are supplied, and the spectral shapes come out right, but the split of the total flux
   between them can be wrong by tens of percent. Their sum is robust.
 - **Point sources only.** Every source is modelled as a point. Extended sources lose flux and
-  leave ring-shaped residuals; check `fit_check.png`. Future development will support
-  the use of segmentation map photometry for bright, extended sources. 
+  leave ring-shaped residuals; check `fit_check.png`. For bright, extended sources use
+  `--method seg` (segmentation map photometry) and check `seg_check.png`; it returns all the
+  light inside the region, is not aperture-corrected, and has been tested on one galaxy only
+  (2MASX J09532024+0041515: with the default region, about the size of the 2MASS K20 ellipse,
+  the J, H, Ks fluxes are 3-6% below the 2MASS totals, where the PSF fit recovers half).
 - **Bright neighbours.** The PSF model extends to 3.3 pixels (20 arcsec). Wings of bright stars
   beyond that are only absorbed by the tilted background.
 
