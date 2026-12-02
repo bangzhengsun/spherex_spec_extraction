@@ -1,3 +1,5 @@
+Disclaimer: generative AI tool (Anthropic/Claude; Fable 5.2) was used to assist the development of this tool. All results were examined and validated by human. 
+
 # spherex_spec_extraction
 
 Extract a SPHEREx spectrum (0.75-5.0 µm, 102 channels) at any sky position:
